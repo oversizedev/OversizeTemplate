@@ -2,7 +2,6 @@
 
 import ___VARIABLE_modelPackage___
 import OversizeArchitecture
-import OversizeComponents
 import OversizeCore
 import OversizeLocalizable
 import OversizeNavigation

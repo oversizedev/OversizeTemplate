@@ -1,4 +1,4 @@
-//___FILEHEADER___
+// ___FILEHEADER___
 
 import ___VARIABLE_modelPackage___
 import FactoryKit
@@ -6,7 +6,7 @@ import ObservableDefaults
 import Observation
 import OversizeCore
 import OversizeKit
-import OversizeModels
+import OversizeArchitecture
 import OversizeNavigation
 import SwiftData
 import SwiftUI
@@ -29,17 +29,15 @@ public final class ___VARIABLE_modelName___DetailViewState: ViewStateProtocol {
     public let ___VARIABLE_modelVariableName___Id: UUID
 
     // Initialization
-    public init(___VARIABLE_modelVariableName___Id: UUID) {
-        self.___VARIABLE_modelVariableName___Id = ___VARIABLE_modelVariableName___Id
-    }
-
-    public init(___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) {
-        ___VARIABLE_modelVariableName___Id = ___VARIABLE_modelVariableName___.id
-        ___VARIABLE_modelVariableName___State = .result(___VARIABLE_modelVariableName___)
+    public init(input: ___VARIABLE_modelName___Detail.Input?) {
+        switch input?.source {
+        case let .___VARIABLE_modelVariableName___(___VARIABLE_modelVariableName___):
+            ___VARIABLE_modelVariableName___Id = ___VARIABLE_modelVariableName___.id
+            ___VARIABLE_modelVariableName___State = .result(___VARIABLE_modelVariableName___)
+        case let .id(id):
+            ___VARIABLE_modelVariableName___Id = id
+        case .none:
+            ___VARIABLE_modelVariableName___Id = UUID()
+        }
     }
 }
-
-// MARK: - User Actions
-
-public extension ___VARIABLE_modelName___DetailViewState {}
-

@@ -17,6 +17,7 @@ public struct ___VARIABLE_modelName___ListContentView: View {
         case createCategoryForProduct(___VARIABLE_modelName___)
     }
 
+    private let title: String?
     private let ___VARIABLE_modelPluralVariableName___: [___VARIABLE_modelName___]
     private let categories: [___VARIABLE_categoryName___]
     private let displayType: ___VARIABLE_modelName___ListDisplayType
@@ -25,6 +26,7 @@ public struct ___VARIABLE_modelName___ListContentView: View {
     private let onAction: (Action) -> Void
 
     public init(
+        _ title: String? = nil,
         ___VARIABLE_modelPluralVariableName___: [___VARIABLE_modelName___],
         categories: [___VARIABLE_categoryName___] = [],
         displayType: ___VARIABLE_modelName___ListDisplayType = .list,
@@ -32,6 +34,7 @@ public struct ___VARIABLE_modelName___ListContentView: View {
         gridSize: ___VARIABLE_modelName___GridSize = .medium,
         onAction: @escaping (Action) -> Void
     ) {
+        self.title = title
         self.___VARIABLE_modelPluralVariableName___ = ___VARIABLE_modelPluralVariableName___
         self.categories = categories
         self.displayType = displayType
@@ -51,13 +54,19 @@ public struct ___VARIABLE_modelName___ListContentView: View {
 
     @ViewBuilder
     private var listView: some View {
-        LazyVStack(spacing: .zero) {
-            ForEach(___VARIABLE_modelPluralVariableName___) { ___VARIABLE_modelVariableName___ in
-                ___VARIABLE_modelName___Row(___VARIABLE_modelVariableName___, viewOption: viewOption) {
-                    onAction(.tapItem(___VARIABLE_modelVariableName___))
-                }
-                .contextMenu { contextMenu(for: ___VARIABLE_modelVariableName___).tint(Color.onSurfacePrimary) }
+        if let title {
+            Section(title) { rows }
+        } else {
+            Section { rows }
+        }
+    }
+
+    private var rows: some View {
+        ForEach(___VARIABLE_modelPluralVariableName___) { ___VARIABLE_modelVariableName___ in
+            ___VARIABLE_modelName___Row(___VARIABLE_modelVariableName___, viewOption: viewOption) {
+                onAction(.tapItem(___VARIABLE_modelVariableName___))
             }
+            .contextMenu { contextMenu(for: ___VARIABLE_modelVariableName___).tint(Color.onSurfacePrimary) }
         }
     }
 

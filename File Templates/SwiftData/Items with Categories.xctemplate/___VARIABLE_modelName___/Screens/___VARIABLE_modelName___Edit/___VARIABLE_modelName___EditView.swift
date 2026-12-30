@@ -2,7 +2,6 @@
 
 import ___VARIABLE_modelPackage___
 import OversizeArchitecture
-import OversizeComponents
 import OversizeCore
 import OversizeLocalizable
 import OversizeNavigation
@@ -20,15 +19,15 @@ public struct ___VARIABLE_modelName___EditView: ViewProtocol {
             viewState.title,
             content: content
         )
-        .contentMargins()
         .backConfirmationDialog(viewState.isEmptyForm ? nil : .discard)
+        .contentMargins()
         .toolbarTitleDisplayMode(.inline)
         .toolbar(content: { toolbarContent })
         .onChangeValue(of: viewState.focusedField) { focusedField = $0 }
         .task { reducer.callAsFunction(.onAppear) }
         .onAppear { focusedField = .name }
         .navigationOpen($viewState.destination)
-        .navigationDismiss(trigger: $viewState.isDismissed)
+        .navigationBack($viewState.isDismissed, to: .presentation)
         .presentationHUD($viewState.hud)
     }
 
@@ -104,19 +103,6 @@ private extension ___VARIABLE_modelName___EditView {
                 }
             }
         }
-    }
-
-    private var createCategoryButton: some View {
-        Button(action: {
-            reducer.callAsFunction(.onTapCreateCategory)
-        }) {
-            Row("Create new category") {
-                Image(systemName: "plus.circle.fill")
-                    .foregroundColor(.blue)
-            }
-        }
-        .rowOnSurface(backgroundColor: Color.surfaceSecondary)
-        .surfaceContentMargins(.init(horizontal: .small, vertical: .small))
     }
 
     private var urlField: some View {

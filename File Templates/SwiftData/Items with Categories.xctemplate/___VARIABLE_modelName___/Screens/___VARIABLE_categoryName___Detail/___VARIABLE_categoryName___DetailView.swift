@@ -2,7 +2,6 @@
 
 import ___VARIABLE_modelPackage___
 import OversizeArchitecture
-import OversizeComponents
 import OversizeCore
 import OversizeLocalizable
 import OversizeNavigation
@@ -58,43 +57,42 @@ public struct ___VARIABLE_categoryName___DetailView: ViewProtocol {
         )
     }
 
+    @ViewBuilder
     private func content(_ ___VARIABLE_categoryVariableName___: ___VARIABLE_categoryName___) -> some View {
-        LeadingLazyVStack {
-            SectionView("Information") {
-                LeadingVStack {
-                    Row(
-                        "Name",
-                        subtitle: ___VARIABLE_categoryVariableName___.name
-                    )
-                }
-            }
-            .sectionContentCompactRowMargins()
-
-            SectionView("Items") {
-                ___VARIABLE_modelPluralVariableName___Section
-            }
-            .sectionContentCompactRowMargins()
+        Section("Information") {
+            Row(
+                "Name",
+                subtitle: ___VARIABLE_categoryVariableName___.name
+            )
         }
+
+        ___VARIABLE_modelPluralVariableName___Section
     }
 
     @ViewBuilder
     private var ___VARIABLE_modelPluralVariableName___Section: some View {
         switch viewState.___VARIABLE_modelPluralVariableName___State {
         case .idle, .loading:
-            ProgressView()
-                .frame(maxWidth: .infinity, alignment: .center)
+            Section("Items") {
+                ProgressView()
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.medium)
+            }
         case let .result(model):
             if model.isEmpty {
-                TextBox(
-                    title: "No ___VARIABLE_modelPluralVariableName___ found",
-                    subtitle: "This ___VARIABLE_categoryVariableName___ doesn't contain any ___VARIABLE_modelPluralVariableName___"
-                )
-                .textBoxSize(.small)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.large)
+                Section("Items") {
+                    TextBox(
+                        title: "No ___VARIABLE_modelPluralVariableName___ found",
+                        subtitle: "This ___VARIABLE_categoryVariableName___ doesn't contain any ___VARIABLE_modelPluralVariableName___"
+                    )
+                    .textBoxSize(.small)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.large)
+                }
             } else {
                 ___VARIABLE_modelName___ListContentView(
+                    "Items",
                     ___VARIABLE_modelPluralVariableName___: model.___VARIABLE_modelPluralVariableName___,
                     categories: model.___VARIABLE_categoryPluralVariableName___,
                     displayType: .list,

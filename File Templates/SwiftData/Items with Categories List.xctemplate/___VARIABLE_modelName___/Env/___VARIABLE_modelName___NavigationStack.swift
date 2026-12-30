@@ -2,6 +2,7 @@
 
 import NavigatorUI
 import OversizeKit
+import OversizeNavigation
 import SwiftUI
 
 public struct ___VARIABLE_modelName___NavigationStack: View {
@@ -10,7 +11,8 @@ public struct ___VARIABLE_modelName___NavigationStack: View {
     public var body: some View {
         ManagedNavigationStack {
             ___VARIABLE_modelName___List.buildCached()
-                .navigationDestinationAutoReceive(___VARIABLE_modelName___Destinations.self)
+                .navigationForwardsNavigator()
+                .navigationAutoReceive(___VARIABLE_modelName___Destinations.self)
         }
         .appEnvironment()
     }

@@ -5,8 +5,6 @@ import OversizeUI
 import SwiftUI
 
 struct ___VARIABLE_modelName___EmptyView: View {
-    @State var scrollViewSize: CGSize = .init(width: 0, height: 0)
-
     let filter: ___VARIABLE_modelName___FilterType
     let isSearch: Bool
 
@@ -19,25 +17,15 @@ struct ___VARIABLE_modelName___EmptyView: View {
     }
 
     var body: some View {
-        ContentView(
+        EmptyStateView(
             image: image,
             title: title,
-            subtitle: subtitle,
-            primaryButton: primaryButton,
-        )
-        .multilineTextAlignment(.center)
-        .paddingContent()
-        .readScrollViewSize { size in
-            Task { @MainActor in
-                if size != scrollViewSize {
-                    scrollViewSize = size
-                }
+            subtitle: subtitle
+        ) {
+            if !isSearch, filter == .standard {
+                Button("Add item", action: action)
             }
         }
-        .frame(
-            width: scrollViewSize.width,
-            height: scrollViewSize.height,
-        )
     }
 
     private var image: Image? {
@@ -50,10 +38,6 @@ struct ___VARIABLE_modelName___EmptyView: View {
 
     private var subtitle: String? {
         isSearch ? "Try changing your search" : filter.emptyStateSubtitle
-    }
-
-    private var primaryButton: ContenButtonType? {
-        isSearch == false && filter == .standard ? .primary("Add item", action: action) : nil
     }
 }
 
