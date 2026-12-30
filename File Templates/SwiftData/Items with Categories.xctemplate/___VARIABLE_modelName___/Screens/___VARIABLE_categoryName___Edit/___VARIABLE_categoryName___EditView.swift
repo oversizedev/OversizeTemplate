@@ -1,7 +1,6 @@
 // ___FILEHEADER___
 
 import OversizeArchitecture
-import OversizeComponents
 import OversizeCore
 import OversizeLocalizable
 import OversizeNavigation
@@ -18,11 +17,11 @@ public struct ___VARIABLE_categoryName___EditView: ViewProtocol {
             viewState.title,
             content: content
         )
-        .contentMargins()
         .backConfirmationDialog(viewState.isEmptyForm ? nil : .discard)
+        .contentMargins()
         .toolbarTitleDisplayMode(.inline)
         .toolbar(content: { toolbarContent })
-        .navigationDismiss(trigger: $viewState.isDismissed)
+        .navigationBack($viewState.isDismissed, to: .presentation)
         .presentationHUD($viewState.hud)
         .onChangeValue(of: viewState.focusedField) { focusedField = $0 }
         .task { reducer.callAsFunction(.onAppear) }

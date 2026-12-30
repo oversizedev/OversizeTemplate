@@ -59,7 +59,7 @@ public struct ___VARIABLE_modelName___DetailView: ViewProtocol {
     }
 
     private func content(_ ___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) -> some View {
-        LeadingVStack {
+        Section {
             Row(___VARIABLE_modelVariableName___.name)
         }
     }

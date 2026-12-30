@@ -1,7 +1,7 @@
-//___FILEHEADER___
+// ___FILEHEADER___
 
 import ___VARIABLE_modelPackage___
-import OversizeComponents
+import OversizeArchitecture
 import OversizeCore
 import OversizeKit
 import OversizeLocalizable
@@ -11,18 +11,8 @@ import OversizeUI
 import SwiftData
 import SwiftUI
 
-public struct ___VARIABLE_modelName___ListScreen: ViewProtocol {
-    // States
-    @Bindable var viewState: ___VARIABLE_modelName___ListViewState
-    let reducer: Reducer<___VARIABLE_modelName___ListViewModel>
-
-    // Initial
-    @MainActor
-    public init(viewState: ___VARIABLE_modelName___ListViewState, reducer: Reducer<___VARIABLE_modelName___ListViewModel>) {
-        self.viewState = viewState
-        self.reducer = reducer
-    }
-
+@View(module: ___VARIABLE_modelName___List.self)
+public struct ___VARIABLE_modelName___ListView: ViewProtocol {
     public var body: some View {
         NavigationLayout(viewState.filterType.title) {
             stateView(viewState.___VARIABLE_modelPluralVariableName___State)
@@ -36,6 +26,15 @@ public struct ___VARIABLE_modelName___ListScreen: ViewProtocol {
             isPresented: $viewState.isSearch,
             placement: .navigationBarDrawer(displayMode: .automatic),
         )
+        .overlay {
+            if viewState.___VARIABLE_modelPluralVariableName___State.result?.isEmpty == true {
+                ___VARIABLE_modelName___EmptyView(
+                    filter: viewState.filterType,
+                    isSearch: !viewState.searchTerm.isEmpty,
+                    action: { reducer.callAsFunction(.onTapCreate___VARIABLE_modelName___) }
+                )
+            }
+        }
         .presentationHUD($viewState.hud)
         .presentationAlert($viewState.alert)
         .task(priority: .background) {
@@ -46,7 +45,7 @@ public struct ___VARIABLE_modelName___ListScreen: ViewProtocol {
         })
         .navigationOpen($viewState.destination)
         .onChange(of: viewState.searchTerm) {
-            reducer.callAsFunction(.onChangeSearchTerm(oldValue: $0, newValue: $1))
+            reducer.callAsFunction(.onChangeSearchTerm($1))
         }
     }
 
@@ -64,45 +63,33 @@ public struct ___VARIABLE_modelName___ListScreen: ViewProtocol {
 
     @ViewBuilder
     private func content(_ ___VARIABLE_modelPluralVariableName___: [___VARIABLE_modelName___]) -> some View {
-        if ___VARIABLE_modelPluralVariableName___.isEmpty {
-            emptyContent
-        } else {
-            switch viewState.storage.displayType {
-            case .list:
-                LazyVStack(spacing: .zero) {
-                    ForEach(___VARIABLE_modelPluralVariableName___) { ___VARIABLE_modelVariableName___ in
-                        ___VARIABLE_modelName___Row(___VARIABLE_modelVariableName___, viewOption: viewState.storage.viewOption) {
-                            reducer.callAsFunction(.onTapDetail___VARIABLE_modelName___(___VARIABLE_modelVariableName___))
-                        }
-                        .contextMenu { contextMenu(___VARIABLE_modelVariableName___: ___VARIABLE_modelVariableName___) }
+        switch viewState.storage.displayType {
+        case .list:
+            Section {
+                ForEach(___VARIABLE_modelPluralVariableName___) { ___VARIABLE_modelVariableName___ in
+                    ___VARIABLE_modelName___Row(___VARIABLE_modelVariableName___, viewOption: viewState.storage.viewOption) {
+                        reducer.callAsFunction(.onTapDetail___VARIABLE_modelName___(___VARIABLE_modelVariableName___))
                     }
+                    .contextMenu { contextMenu(___VARIABLE_modelVariableName___: ___VARIABLE_modelVariableName___) }
                 }
-            case .grid:
-                LazyVGrid(columns: [.init(.adaptive(minimum: viewState.storage.gridSize.minimumWidth), spacing: 12)], spacing: 12) {
-                    ForEach(___VARIABLE_modelPluralVariableName___) { ___VARIABLE_modelVariableName___ in
-                        ___VARIABLE_modelName___Cell(___VARIABLE_modelVariableName___, viewOption: viewState.storage.viewOption) {
-                            reducer.callAsFunction(.onTapDetail___VARIABLE_modelName___(___VARIABLE_modelVariableName___))
-                        }
-                        .contextMenu { contextMenu(___VARIABLE_modelVariableName___: ___VARIABLE_modelVariableName___) }
-                    }
-                }
-                .paddingContent()
             }
+        case .grid:
+            LazyVGrid(columns: [.init(.adaptive(minimum: viewState.storage.gridSize.minimumWidth), spacing: 12)], spacing: 12) {
+                ForEach(___VARIABLE_modelPluralVariableName___) { ___VARIABLE_modelVariableName___ in
+                    ___VARIABLE_modelName___Cell(___VARIABLE_modelVariableName___, viewOption: viewState.storage.viewOption) {
+                        reducer.callAsFunction(.onTapDetail___VARIABLE_modelName___(___VARIABLE_modelVariableName___))
+                    }
+                    .contextMenu { contextMenu(___VARIABLE_modelVariableName___: ___VARIABLE_modelVariableName___) }
+                }
+            }
+            .paddingContent()
         }
-    }
-
-    private var emptyContent: some View {
-        ___VARIABLE_modelName___EmptyView(
-            filter: viewState.filterType,
-            isSearch: !viewState.searchTerm.isEmpty,
-            action: { reducer.callAsFunction(.onTapCreate___VARIABLE_modelName___) },
-        )
     }
 }
 
 // MARK: - Toolbar
 
-private extension ___VARIABLE_modelName___ListScreen {
+private extension ___VARIABLE_modelName___ListView {
     @ViewBuilder
     private func archiveButton() -> some View {
         if viewState.filterType != .archived {
@@ -293,7 +280,7 @@ private extension ___VARIABLE_modelName___ListScreen {
 
 // MARK: - Context menu
 
-private extension ___VARIABLE_modelName___ListScreen {
+private extension ___VARIABLE_modelName___ListView {
     @ViewBuilder
     func contextMenu(___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) -> some View {
         Button(action: { reducer.callAsFunction(.onTapEdit___VARIABLE_modelName___(___VARIABLE_modelVariableName___)) }) {
@@ -343,50 +330,21 @@ private extension ___VARIABLE_modelName___ListScreen {
     }
 }
 
-public extension ___VARIABLE_modelName___ListScreen {
-    @MainActor
-    static func build() -> some View {
-        Log.notice("Building ___VARIABLE_modelName___ListScreen")
-        let viewState = ___VARIABLE_modelName___ListViewState()
-        let viewModel = ___VARIABLE_modelName___ListViewModel(state: viewState)
-        let reducer = Reducer(viewModel: viewModel)
-        return ___VARIABLE_modelName___ListScreen(viewState: viewState, reducer: reducer)
-    }
-
-    @MainActor
-    static func buildArchive() -> some View {
-        Log.notice("Building ___VARIABLE_modelName___ListScreen (Archive)")
-        let viewState = ___VARIABLE_modelName___ListViewState(filterType: .archived)
-        let viewModel = ___VARIABLE_modelName___ListViewModel(state: viewState)
-        let reducer = Reducer(viewModel: viewModel)
-        return ___VARIABLE_modelName___ListScreen(viewState: viewState, reducer: reducer)
-    }
-
-    @MainActor
-    static func buildFavorites() -> some View {
-        Log.notice("Building ___VARIABLE_modelName___ListScreen (Favorites)")
-        let viewState = ___VARIABLE_modelName___ListViewState(filterType: .favorites)
-        let viewModel = ___VARIABLE_modelName___ListViewModel(state: viewState)
-        let reducer = Reducer(viewModel: viewModel)
-        return ___VARIABLE_modelName___ListScreen(viewState: viewState, reducer: reducer)
-    }
-}
-
 #Preview("List") {
     NavigationStack {
-        ___VARIABLE_modelName___ListScreen.build()
+        ___VARIABLE_modelName___List.build()
     }
 }
 
 #Preview("Archive") {
     NavigationStack {
-        ___VARIABLE_modelName___ListScreen.buildArchive()
+        ___VARIABLE_modelName___List.build(input: .init(filterType: .archived))
     }
 }
 
 #Preview("Favorites") {
     NavigationStack {
-        ___VARIABLE_modelName___ListScreen.buildFavorites()
+        ___VARIABLE_modelName___List.build(input: .init(filterType: .favorites))
     }
 }
 

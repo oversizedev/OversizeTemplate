@@ -1,95 +1,20 @@
-//___FILEHEADER___
+// ___FILEHEADER___
 
 import ___VARIABLE_modelPackage___
 import FactoryKit
 import Observation
 import OversizeCore
 import OversizeKit
-import OversizeModels
+import OversizeArchitecture
 import OversizeUI
 import SwiftData
 import SwiftUI
 
-public extension ___VARIABLE_modelName___ListViewModel {
-    enum Action: Sendable {
-        case onAppear
-        case onRefresh
-        case onTapSearch
-        case onTapCreate___VARIABLE_modelName___
-        case onTapDetail___VARIABLE_modelName___(___VARIABLE_modelName___)
-        case onTapEdit___VARIABLE_modelName___(___VARIABLE_modelName___)
-        case onTapDelete___VARIABLE_modelName___(___VARIABLE_modelName___)
-        case onTapDuplicate___VARIABLE_modelName___(___VARIABLE_modelName___)
-        case onToggleFavorite(___VARIABLE_modelName___)
-        case onToggleArchive(___VARIABLE_modelName___)
-        case onTapDisplayType(___VARIABLE_modelName___ListDisplayType)
-        case onChangeSearchTerm(oldValue: String, newValue: String)
-        case onChangeSortType(___VARIABLE_modelName___SortType)
-        case onChangeSortOrder(___VARIABLE_modelName___SortOrder)
-        case onChangeFilterType(___VARIABLE_modelName___FilterType)
-        case onTapArchive___VARIABLE_modelName___s
-        case onToggleCompactView
-        case onChangeViewOption(___VARIABLE_modelName___ViewOption)
-    }
-}
-
+@ViewModel(module: ___VARIABLE_modelName___List.self)
 public actor ___VARIABLE_modelName___ListViewModel: ViewModelProtocol {
     /// Services
     @Injected(\.___VARIABLE_modelVariableName___StorageService) var ___VARIABLE_modelVariableName___StorageService: ___VARIABLE_modelName___StorageService
 
-    /// ViewState
-    public var state: ___VARIABLE_modelName___ListViewState
-
-    /// Initialization
-    public init(state: ___VARIABLE_modelName___ListViewState) {
-        self.state = state
-    }
-
-    public func handleAction(_ action: Action) async {
-        switch action {
-        case .onAppear:
-            await onAppear()
-        case .onRefresh:
-            await onRefresh()
-        case .onTapSearch:
-            await onTapSearch()
-        case let .onChangeSearchTerm(oldValue: oldValue, newValue: newValue):
-            await onChangeSearchTerm(oldValue: oldValue, newValue: newValue)
-        case let .onTapDelete___VARIABLE_modelName___(___VARIABLE_modelVariableName___):
-            await delete___VARIABLE_modelName___(___VARIABLE_modelVariableName___)
-        case let .onTapDuplicate___VARIABLE_modelName___(___VARIABLE_modelVariableName___):
-            await duplicate___VARIABLE_modelName___(___VARIABLE_modelVariableName___)
-        case let .onToggleFavorite(___VARIABLE_modelVariableName___):
-            await toggleFavorite(___VARIABLE_modelVariableName___)
-        case let .onToggleArchive(___VARIABLE_modelVariableName___):
-            await toggleArchive(___VARIABLE_modelVariableName___)
-        case let .onTapDisplayType(displayType):
-            await onTapDisplayType(displayType)
-        case let .onTapDetail___VARIABLE_modelName___(___VARIABLE_modelVariableName___):
-            await onTapDetail___VARIABLE_modelName___(___VARIABLE_modelVariableName___)
-        case .onTapCreate___VARIABLE_modelName___:
-            await onCreate()
-        case let .onChangeSortType(sortType):
-            await onChangeSortType(sortType)
-        case let .onChangeSortOrder(sortOrder):
-            await onChangeSortOrder(sortOrder)
-        case let .onChangeFilterType(filterType):
-            await onChangeFilterType(filterType)
-        case .onTapArchive___VARIABLE_modelName___s:
-            await onTapArchive___VARIABLE_modelName___s()
-        case .onToggleCompactView:
-            await onToggleCompactView()
-        case let .onChangeViewOption(viewOption):
-            await onChangeViewOption(viewOption)
-        case let .onTapEdit___VARIABLE_modelName___(___VARIABLE_modelVariableName___):
-            await onTapEdit___VARIABLE_modelName___(___VARIABLE_modelVariableName___)
-        }
-    }
-}
-
-// MARK: - User Actions
-
-public extension ___VARIABLE_modelName___ListViewModel {
     func onAppear() async {
         await fetchData()
     }
@@ -98,26 +23,23 @@ public extension ___VARIABLE_modelName___ListViewModel {
         await fetchData()
     }
 
-    func onChangeSearchTerm(oldValue: String, newValue: String) async {
-        await state.update { $0.searchTerm = newValue }
-        await fetchData(searchTerm: newValue)
+    func onChangeSearchTerm(_ searchTerm: String) async {
+        await state.update { $0.searchTerm = searchTerm }
+        await fetchData(searchTerm: searchTerm)
     }
 
     func onTapSearch() async {
         await state.update { $0.isSearch.toggle() }
     }
 
-    func onCreate() async {
+    func onTapCreate___VARIABLE_modelName___() async {
         await state.update { viewState in
-            viewState.destination = .___VARIABLE_modelVariableName___Create(callback: .init(handler: { action in
-                switch action {
-                case .save:
-                    Task {
-                        Log.info("New ___VARIABLE_modelName___ created")
-                        await self.fetchData()
-                    }
+            viewState.destination = .___VARIABLE_modelVariableName___Create(onSave: Callback { _ in
+                Task {
+                    Log.info("New ___VARIABLE_modelName___ created")
+                    await self.fetchData()
                 }
-            }))
+            })
         }
     }
 
@@ -156,7 +78,7 @@ public extension ___VARIABLE_modelName___ListViewModel {
         await state.update { $0.storage.viewOption = viewOption }
     }
 
-    private func delete___VARIABLE_modelName___(_ ___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) async {
+    func onTapDelete___VARIABLE_modelName___(_ ___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) async {
         await state.update { viewState in
             viewState.alert = .delete {
                 Task {
@@ -181,22 +103,19 @@ public extension ___VARIABLE_modelName___ListViewModel {
         await state.update { $0.alert = .error(error) }
     }
 
-    private func onTapEdit___VARIABLE_modelName___(_ ___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) async {
+    func onTapEdit___VARIABLE_modelName___(_ ___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) async {
         Log.ui("Edit action triggered for ___VARIABLE_modelName___: \(___VARIABLE_modelVariableName___.name)")
         await state.update {
-            $0.destination = .___VARIABLE_modelVariableName___Edit(___VARIABLE_modelVariableName___, callback: .init(handler: { action in
-                switch action {
-                case .save:
-                    Task {
-                        Log.info("___VARIABLE_modelName___ edit completed: \(___VARIABLE_modelVariableName___.name)")
-                        await self.fetchData()
-                    }
+            $0.destination = .___VARIABLE_modelVariableName___Edit(___VARIABLE_modelVariableName___, onSave: Callback { _ in
+                Task {
+                    Log.info("___VARIABLE_modelName___ edit completed: \(___VARIABLE_modelVariableName___.name)")
+                    await self.fetchData()
                 }
-            }))
+            })
         }
     }
 
-    private func toggleFavorite(_ ___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) async {
+    func onToggleFavorite(_ ___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) async {
         let wasFavorite = ___VARIABLE_modelVariableName___.isFavorite
         let result = await ___VARIABLE_modelVariableName___StorageService.toggleFavorite(___VARIABLE_modelVariableName___)
         switch result {
@@ -208,7 +127,7 @@ public extension ___VARIABLE_modelName___ListViewModel {
         }
     }
 
-    private func toggleArchive(_ ___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) async {
+    func onToggleArchive(_ ___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) async {
         let wasArchived = ___VARIABLE_modelVariableName___.isArchive
 
         let result = await ___VARIABLE_modelVariableName___StorageService.toggleArchive(___VARIABLE_modelVariableName___)
@@ -221,7 +140,7 @@ public extension ___VARIABLE_modelName___ListViewModel {
         }
     }
 
-    private func duplicate___VARIABLE_modelName___(_ ___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) async {
+    func onTapDuplicate___VARIABLE_modelName___(_ ___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) async {
         let result = await ___VARIABLE_modelVariableName___StorageService.duplicate(___VARIABLE_modelVariableName___)
         switch result {
         case .success:

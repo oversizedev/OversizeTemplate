@@ -1,28 +1,18 @@
 // ___FILEHEADER___
 
 import ___VARIABLE_modelPackage___
-import NavigatorUI
-import OversizeComponents
+import OversizeArchitecture
 import OversizeCore
 import OversizeKit
 import OversizeLocalizable
 import OversizeNavigation
-import OversizePhotoComponents
+import OversizeMediaKit
 import OversizeUI
 import SwiftUI
 
-public struct ___VARIABLE_modelName___EditScreen: ViewProtocol {
-    // States
-    @Bindable var viewState: ___VARIABLE_modelName___EditViewState
-    let reducer: Reducer<___VARIABLE_modelName___EditViewModel>
+@View(module: ___VARIABLE_modelName___Edit.self)
+public struct ___VARIABLE_modelName___EditView: ViewProtocol {
     @FocusState private var focusedField: ___VARIABLE_modelName___EditViewState.FocusField?
-
-    // Initial
-
-    public init(viewState: ___VARIABLE_modelName___EditViewState, reducer: Reducer<___VARIABLE_modelName___EditViewModel>) {
-        self.viewState = viewState
-        self.reducer = reducer
-    }
 
     public var body: some View {
         NavigationLayout(
@@ -32,7 +22,7 @@ public struct ___VARIABLE_modelName___EditScreen: ViewProtocol {
         .backConfirmationDialog(viewState.isEmptyForm ? nil : .discard)
         .toolbarTitleDisplayMode(.inline)
         .toolbar(content: { toolbarContent })
-        .navigationDismiss(trigger: $viewState.isDismissed)
+        .navigationBack($viewState.isDismissed, to: .presentation)
         .presentationHUD($viewState.hud)
         .onChange(of: viewState.focusedField) { _, newValue in focusedField = newValue }
         .task { reducer.callAsFunction(.onAppear) }
@@ -66,7 +56,7 @@ public struct ___VARIABLE_modelName___EditScreen: ViewProtocol {
 
 // MARK: - Fields
 
-private extension ___VARIABLE_modelName___EditScreen {
+private extension ___VARIABLE_modelName___EditView {
     private var titleField: some View {
         TextField("Name", text: $viewState.name)
             .textFieldStyle(.placeholder("Name", text: $viewState.name))
@@ -117,20 +107,22 @@ private extension ___VARIABLE_modelName___EditScreen {
 
     #if os(iOS)
     private var imageField: some View {
-        PhotoFieldView($viewState.image)
+        PhotoField($viewState.image)
     }
     #endif
 }
 
 // MARK: - Toolbar
 
-private extension ___VARIABLE_modelName___EditScreen {
+private extension ___VARIABLE_modelName___EditView {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .confirmationAction) {
-            Button(action: { reducer.callAsFunction(.onTapSave) }) {
-                Text(L10n.Button.save)
+            Button(L10n.Button.save, systemImage: "checkmark") {
+                reducer.callAsFunction(.onTapSave)
             }
+            .labelStyle(.toolbar)
+            .buttonStyle(.toolbarPrimary)
             .disabled(!viewState.isValidForm)
             #if !os(tvOS)
                 .keyboardShortcut(.defaultAction)
@@ -139,30 +131,8 @@ private extension ___VARIABLE_modelName___EditScreen {
     }
 }
 
-// MARK: - Build Methods
-
-extension ___VARIABLE_modelName___EditScreen {
-    @MainActor
-    static func build(handler: Callback<___VARIABLE_modelName___EditViewState.CallbackAction>) -> some View {
-        let viewState = ___VARIABLE_modelName___EditViewState(.create, handler: handler)
-        let viewModel = ___VARIABLE_modelName___EditViewModel(state: viewState)
-        let reducer = Reducer(viewModel: viewModel)
-        return ___VARIABLE_modelName___EditScreen(viewState: viewState, reducer: reducer)
-    }
-
-    @MainActor
-    static func buildEdit(id: UUID, handler: Callback<___VARIABLE_modelName___EditViewState.CallbackAction>) -> some View {
-        let viewState = ___VARIABLE_modelName___EditViewState(.editId(id), handler: handler)
-        let viewModel = ___VARIABLE_modelName___EditViewModel(state: viewState)
-        let reducer = Reducer(viewModel: viewModel)
-        return ___VARIABLE_modelName___EditScreen(viewState: viewState, reducer: reducer)
-    }
-
-    @MainActor
-    static func buildEdit(___VARIABLE_modelVariableName___: ___VARIABLE_modelName___, handler: Callback<___VARIABLE_modelName___EditViewState.CallbackAction>) -> some View {
-        let viewState = ___VARIABLE_modelName___EditViewState(.edit(___VARIABLE_modelVariableName___), handler: handler)
-        let viewModel = ___VARIABLE_modelName___EditViewModel(state: viewState)
-        let reducer = Reducer(viewModel: viewModel)
-        return ___VARIABLE_modelName___EditScreen(viewState: viewState, reducer: reducer)
+#Preview {
+    NavigationStack {
+        ___VARIABLE_modelName___Edit.build()
     }
 }

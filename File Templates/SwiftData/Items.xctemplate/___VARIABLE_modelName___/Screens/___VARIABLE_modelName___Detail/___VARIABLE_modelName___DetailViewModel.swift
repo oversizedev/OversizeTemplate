@@ -1,57 +1,18 @@
-//___FILEHEADER___
+// ___FILEHEADER___
 
 import ___VARIABLE_modelPackage___
 import FactoryKit
 import OversizeCore
 import OversizeKit
-import OversizeModels
+import OversizeArchitecture
 import OversizeUI
 import SwiftUI
 
-public extension ___VARIABLE_modelName___DetailViewModel {
-    enum Action: Sendable {
-        case onAppear
-        case onRefresh
-        case onTapEdit___VARIABLE_modelName___
-        case onTapDelete___VARIABLE_modelName___
-        case onToggleFavorite
-        case onToggleArchive
-    }
-}
-
+@ViewModel(module: ___VARIABLE_modelName___Detail.self)
 public actor ___VARIABLE_modelName___DetailViewModel: ViewModelProtocol {
     /// Services
     @Injected(\.___VARIABLE_modelVariableName___StorageService) var ___VARIABLE_modelVariableName___StorageService: ___VARIABLE_modelName___StorageService
 
-    /// ViewState
-    public var state: ___VARIABLE_modelName___DetailViewState
-
-    /// Initialization
-    public init(state: ___VARIABLE_modelName___DetailViewState) {
-        self.state = state
-    }
-
-    public func handleAction(_ action: Action) async {
-        switch action {
-        case .onAppear:
-            await onAppear()
-        case .onRefresh:
-            await onRefresh()
-        case .onTapDelete___VARIABLE_modelName___:
-            await delete___VARIABLE_modelName___()
-        case .onTapEdit___VARIABLE_modelName___:
-            await onEdit()
-        case .onToggleFavorite:
-            await toggleFavorite()
-        case .onToggleArchive:
-            await toggleArchive()
-        }
-    }
-}
-
-// MARK: - User Actions
-
-public extension ___VARIABLE_modelName___DetailViewModel {
     func onAppear() async {
         if await state.___VARIABLE_modelVariableName___State.result == nil {
             await fetchData()
@@ -64,22 +25,19 @@ public extension ___VARIABLE_modelName___DetailViewModel {
         await fetchData()
     }
 
-    func onEdit() async {
+    func onTapEdit___VARIABLE_modelName___() async {
         guard let ___VARIABLE_modelVariableName___ = await state.___VARIABLE_modelVariableName___State.result else { return }
         await state.update { viewState in
-            viewState.destination = .___VARIABLE_modelVariableName___Edit(___VARIABLE_modelVariableName___, callback: .init(handler: { action in
-                switch action {
-                case .save:
-                    Task {
-                        Log.info("___VARIABLE_modelName___ edit completed")
-                        await self.fetchData()
-                    }
+            viewState.destination = .___VARIABLE_modelVariableName___Edit(___VARIABLE_modelVariableName___, onSave: Callback { _ in
+                Task {
+                    Log.info("___VARIABLE_modelName___ edit completed")
+                    await self.fetchData()
                 }
-            }))
+            })
         }
     }
 
-    private func delete___VARIABLE_modelName___() async {
+    func onTapDelete___VARIABLE_modelName___() async {
         guard let ___VARIABLE_modelVariableName___ = await state.___VARIABLE_modelVariableName___State.result else { return }
         await state.update { viewState in
             viewState.alert = .delete {
@@ -88,7 +46,7 @@ public extension ___VARIABLE_modelName___DetailViewModel {
                     let result = await self.___VARIABLE_modelVariableName___StorageService.delete(___VARIABLE_modelVariableName___)
                     switch result {
                     case .success:
-                        Log.info("___VARIABLE_modelName___")
+                        Log.info("___VARIABLE_modelName___ deleted")
                         await self.onDeleteSuccess()
                     case let .failure(error):
                         Log.error("Failed to delete ___VARIABLE_modelName___: \(___VARIABLE_modelVariableName___.name)", error: error)
@@ -110,7 +68,7 @@ public extension ___VARIABLE_modelName___DetailViewModel {
         await state.update { $0.alert = .error(error) }
     }
 
-    private func toggleFavorite() async {
+    func onToggleFavorite() async {
         guard let ___VARIABLE_modelVariableName___ = await state.___VARIABLE_modelVariableName___State.result else {
             Log.warning("Cannot toggle favorite - no ___VARIABLE_modelName___ loaded")
             return
@@ -127,7 +85,7 @@ public extension ___VARIABLE_modelName___DetailViewModel {
         }
     }
 
-    private func toggleArchive() async {
+    func onToggleArchive() async {
         guard let ___VARIABLE_modelVariableName___ = await state.___VARIABLE_modelVariableName___State.result else {
             Log.warning("Cannot toggle archive - no ___VARIABLE_modelName___ loaded")
             return

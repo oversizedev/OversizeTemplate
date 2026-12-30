@@ -1,6 +1,7 @@
-//___FILEHEADER___
+// ___FILEHEADER___
 
 import ___VARIABLE_modelPackage___
+import OversizeArchitecture
 import OversizeCore
 import OversizeKit
 import OversizeLocalizable
@@ -8,23 +9,15 @@ import OversizeNavigation
 import OversizeUI
 import SwiftUI
 
-public struct ___VARIABLE_modelName___DetailScreen: ViewProtocol {
-    // States
-    @Bindable var viewState: ___VARIABLE_modelName___DetailViewState
-    let reducer: Reducer<___VARIABLE_modelName___DetailViewModel>
-
-    // Initial
-    @MainActor
-    public init(viewState: ___VARIABLE_modelName___DetailViewState, reducer: Reducer<___VARIABLE_modelName___DetailViewModel>) {
-        self.viewState = viewState
-        self.reducer = reducer
-    }
-
+@View(module: ___VARIABLE_modelName___Detail.self)
+public struct ___VARIABLE_modelName___DetailView: ViewProtocol {
     public var body: some View {
         NavigationCoverLayout("Detail") {
             stateView(viewState.___VARIABLE_modelVariableName___State)
         } cover: {
             cover
+        } coverBackground: {
+            coverBackground
         } background: {
             Color.backgroundPrimary
         }
@@ -54,24 +47,22 @@ public struct ___VARIABLE_modelName___DetailScreen: ViewProtocol {
     }
 
     private var cover: some View {
-        VStack {
-            Text("Cover")
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-            LinearGradient(
-                colors: [
-                    Color.surfacePrimary,
-                    Color.blue,
-                ],
-                startPoint: .top,
-                endPoint: .bottom,
-            )
-        }
+        Text("Cover")
+    }
+
+    private var coverBackground: some View {
+        LinearGradient(
+            colors: [
+                Color.surfacePrimary,
+                Color.blue,
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
     }
 
     private func content(_ ___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) -> some View {
-        LeadingVStack {
+        Section {
             Row(___VARIABLE_modelVariableName___.name)
         }
     }
@@ -79,7 +70,7 @@ public struct ___VARIABLE_modelName___DetailScreen: ViewProtocol {
 
 // MARK: - Toolbar
 
-private extension ___VARIABLE_modelName___DetailScreen {
+private extension ___VARIABLE_modelName___DetailView {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         #if os(macOS)
@@ -143,24 +134,8 @@ private extension ___VARIABLE_modelName___DetailScreen {
     }
 }
 
-// MARK: - Build Methods
-
-public extension ___VARIABLE_modelName___DetailScreen {
-    @MainActor
-    static func build(id: UUID) -> some View {
-        Log.notice("Building ___VARIABLE_modelName___DetailScreen for ID: \(id)")
-        let viewState = ___VARIABLE_modelName___DetailViewState(___VARIABLE_modelVariableName___Id: id)
-        let viewModel = ___VARIABLE_modelName___DetailViewModel(state: viewState)
-        let reducer = Reducer(viewModel: viewModel)
-        return ___VARIABLE_modelName___DetailScreen(viewState: viewState, reducer: reducer)
-    }
-
-    @MainActor
-    static func build(___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) -> some View {
-        Log.notice("Building ___VARIABLE_modelName___DetailScreen for ___VARIABLE_modelName___: \(___VARIABLE_modelVariableName___.name)")
-        let viewState = ___VARIABLE_modelName___DetailViewState(___VARIABLE_modelVariableName___: ___VARIABLE_modelVariableName___)
-        let viewModel = ___VARIABLE_modelName___DetailViewModel(state: viewState)
-        let reducer = Reducer(viewModel: viewModel)
-        return ___VARIABLE_modelName___DetailScreen(viewState: viewState, reducer: reducer)
+#Preview {
+    NavigationStack {
+        ___VARIABLE_modelName___Detail.build()
     }
 }

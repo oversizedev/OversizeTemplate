@@ -15,7 +15,7 @@ struct ___VARIABLE_modelName___PlaceholderView: View {
     var body: some View {
         switch displayType {
         case .list:
-            LazyVStack(spacing: .zero) {
+            Section {
                 ForEach(0 ... 3, id: \.self) { _ in
                     Row("Title", subtitle: "Subtitle")
                 }

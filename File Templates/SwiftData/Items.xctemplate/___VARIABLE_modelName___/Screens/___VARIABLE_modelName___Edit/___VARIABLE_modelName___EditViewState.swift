@@ -7,7 +7,7 @@ import ObservableDefaults
 import Observation
 import OversizeCore
 import OversizeKit
-import OversizeModels
+import OversizeArchitecture
 import OversizeNavigation
 import SwiftUI
 
@@ -34,35 +34,30 @@ public final class ___VARIABLE_modelName___EditViewState: ViewStateProtocol {
     public var isValidForm: Bool = false
     public var hud: OversizeNavigation.HUD?
 
-    /// Callback
-    let handler: Callback<CallbackAction>
-
     /// Constants
-    public let mode: EditMode
+    public let source: ___VARIABLE_modelName___EditInput.Source?
     public let ___VARIABLE_modelVariableName___Id: UUID
 
     /// View
     var title: String {
-        switch mode {
-        case .create:
+        if source == nil {
             "Create ___VARIABLE_modelVariableName___"
-        case .edit, .editId:
+        } else {
             "Edit \(___VARIABLE_modelVariableName___State.result?.name ?? "")"
         }
     }
 
     /// Initialization
-    public init(_ mode: EditMode, handler: Callback<CallbackAction>) {
-        self.mode = mode
-        self.handler = handler
-        switch mode {
-        case let .edit(___VARIABLE_modelVariableName___):
+    public init(input: ___VARIABLE_modelName___Edit.Input?) {
+        source = input?.source
+        switch input?.source {
+        case let .___VARIABLE_modelVariableName___(___VARIABLE_modelVariableName___):
             ___VARIABLE_modelVariableName___Id = ___VARIABLE_modelVariableName___.id
             ___VARIABLE_modelVariableName___State = .result(___VARIABLE_modelVariableName___)
             setFields(___VARIABLE_modelVariableName___: ___VARIABLE_modelVariableName___)
-        case let .editId(id):
+        case let .id(id):
             ___VARIABLE_modelVariableName___Id = id
-        case .create:
+        case .none:
             ___VARIABLE_modelVariableName___Id = UUID()
         }
     }
@@ -86,19 +81,11 @@ public extension ___VARIABLE_modelName___EditViewState {
     }
 }
 
-// MARK: - EditMode types
+// MARK: - Supporting types
 
 public extension ___VARIABLE_modelName___EditViewState {
-    enum EditMode: Sendable {
-        case create, edit(___VARIABLE_modelName___), editId(UUID)
-    }
-
     /// FocusFields
     enum FocusField: String, Hashable, Sendable {
         case name, note, url
-    }
-
-    enum CallbackAction: Sendable {
-        case save
     }
 }

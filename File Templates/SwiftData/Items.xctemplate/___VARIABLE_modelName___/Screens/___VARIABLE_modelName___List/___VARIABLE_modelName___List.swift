@@ -1,9 +1,26 @@
-//___FILEHEADER___
+// ___FILEHEADER___
 
 import ___VARIABLE_modelPackage___
 import Foundation
+import OversizeArchitecture
+import OversizeCore
 import OversizeResources
 import SwiftUI
+
+@Module
+public enum ___VARIABLE_modelName___List: ModuleProtocol {}
+
+public struct ___VARIABLE_modelName___ListInput: Sendable {
+    public let filterType: ___VARIABLE_modelName___FilterType
+
+    public init(filterType: ___VARIABLE_modelName___FilterType = .standard) {
+        self.filterType = filterType
+    }
+}
+
+public struct ___VARIABLE_modelName___ListOutput: Sendable {
+    public init() {}
+}
 
 public enum ___VARIABLE_modelName___FilterType: String, CaseIterable, Identifiable, Sendable {
     case standard, archived, favorites
@@ -158,14 +175,4 @@ public extension ___VARIABLE_modelName___SortOrder {
             "Descending"
         }
     }
-}
-
-enum ___VARIABLE_modelName___ListKeys {
-    static let isCompactMode = "___VARIABLE_modelName___ListScreen.IsCompactMode"
-    static let displayType = "___VARIABLE_modelName___ListScreen.DisplayType"
-    static let sortType = "___VARIABLE_modelName___ListScreen.SortType"
-    static let sortOrder = "___VARIABLE_modelName___ListScreen.SortOrder"
-    static let filterType = "___VARIABLE_modelName___ListScreen.FilterType"
-    static let viewOption = "___VARIABLE_modelName___ListScreen.ViewOption"
-    static let gridSize = "___VARIABLE_modelName___ListScreen.GridSize"
 }

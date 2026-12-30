@@ -4,6 +4,7 @@ import ___VARIABLE_modelPackage___
 import FactoryKit
 import ObservableDefaults
 import Observation
+import OversizeArchitecture
 import OversizeCore
 import OversizeKit
 import OversizeNavigation
@@ -27,42 +28,34 @@ public final class ___VARIABLE_modelName___ListViewState: ViewStateProtocol {
     public var filterType: ___VARIABLE_modelName___FilterType
 
     /// Initialization
-    public init(filterType: ___VARIABLE_modelName___FilterType) {
+    public init(input: ___VARIABLE_modelName___List.Input?) {
         storage = .init()
-        self.filterType = filterType
-    }
-
-    public init() {
-        storage = .init()
-        filterType = .standard
+        filterType = input?.filterType ?? .standard
     }
 }
-
-// MARK: - User Actions
-
-public extension ___VARIABLE_modelName___ListViewState {}
 
 // MARK: - App Storage
 
 public extension ___VARIABLE_modelName___ListViewState {
-    @ObservableDefaults
-    final class Storage: @unchecked Sendable {
-        @DefaultsKey(userDefaultsKey: ___VARIABLE_modelName___ListKeys.displayType)
+    @MainActor
+    @ObservableDefaults(ignoreExternalChanges: true)
+    final class Storage: Sendable {
+        @DefaultsKey(userDefaultsKey: "___VARIABLE_modelName___ListView.DisplayType")
         public var displayType: ___VARIABLE_modelName___ListDisplayType = .list
 
-        @DefaultsKey(userDefaultsKey: ___VARIABLE_modelName___ListKeys.isCompactMode)
+        @DefaultsKey(userDefaultsKey: "___VARIABLE_modelName___ListView.IsCompactMode")
         public var isCompactRow: Bool = false
 
-        @DefaultsKey(userDefaultsKey: ___VARIABLE_modelName___ListKeys.sortType)
+        @DefaultsKey(userDefaultsKey: "___VARIABLE_modelName___ListView.SortType")
         public var sortType: ___VARIABLE_modelName___SortType = .date
 
-        @DefaultsKey(userDefaultsKey: ___VARIABLE_modelName___ListKeys.sortOrder)
+        @DefaultsKey(userDefaultsKey: "___VARIABLE_modelName___ListView.SortOrder")
         public var sortOrder: ___VARIABLE_modelName___SortOrder = .descending
 
-        @DefaultsKey(userDefaultsKey: ___VARIABLE_modelName___ListKeys.viewOption)
+        @DefaultsKey(userDefaultsKey: "___VARIABLE_modelName___ListView.ViewOption")
         public var viewOption: ___VARIABLE_modelName___ViewOption = .standard
 
-        @DefaultsKey(userDefaultsKey: ___VARIABLE_modelName___ListKeys.gridSize)
+        @DefaultsKey(userDefaultsKey: "___VARIABLE_modelName___ListView.GridSize")
         public var gridSize: ___VARIABLE_modelName___GridSize = .medium
     }
 }

@@ -47,7 +47,7 @@ public struct ___VARIABLE_categoryName___ListContentView: View {
 
     @ViewBuilder
     private var listView: some View {
-        LazyVStack(spacing: .zero) {
+        Section {
             ForEach(___VARIABLE_categoryPluralVariableName___) { ___VARIABLE_categoryVariableName___ in
                 ___VARIABLE_categoryName___Row(___VARIABLE_categoryVariableName___, viewOption: viewOption) {
                     onAction(.onTapItem(___VARIABLE_categoryVariableName___))

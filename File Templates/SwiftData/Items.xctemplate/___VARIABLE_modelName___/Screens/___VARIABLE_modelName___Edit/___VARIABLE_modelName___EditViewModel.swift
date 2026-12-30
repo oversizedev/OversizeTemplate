@@ -4,60 +4,18 @@ import ___VARIABLE_modelPackage___
 import FactoryKit
 import OversizeCore
 import OversizeKit
-import OversizeModels
+import OversizeArchitecture
 import OversizeUI
 import SwiftUI
 
-public extension ___VARIABLE_modelName___EditViewModel {
-    enum Action: Sendable {
-        case onAppear
-        case onTapSave
-        case onFocusField(___VARIABLE_modelName___EditViewState.FocusField?)
-        case onNameChanged(String)
-        case onNoteChanged(String)
-        case onUrlChanged(URL?)
-    }
-}
-
+@ViewModel(module: ___VARIABLE_modelName___Edit.self)
 public actor ___VARIABLE_modelName___EditViewModel: ViewModelProtocol {
     /// Services
     @Injected(\.___VARIABLE_modelVariableName___StorageService) var ___VARIABLE_modelVariableName___StorageService: ___VARIABLE_modelName___StorageService
 
-    /// ViewState
-    public var state: ___VARIABLE_modelName___EditViewState
-
-    /// Initialization
-    public init(state: ___VARIABLE_modelName___EditViewState) {
-        self.state = state
-    }
-
-    public func handleAction(_ action: Action) async {
-        switch action {
-        case .onAppear:
-            await onAppear()
-        case .onTapSave:
-            await onSave()
-        case let .onFocusField(field):
-            await onFocusField(field)
-        case let .onNameChanged(name):
-            await onNameChanged(name: name)
-        case let .onNoteChanged(note):
-            await onNoteChanged(note: note)
-        case let .onUrlChanged(url):
-            await onUrlChanged(url: url)
-        }
-    }
-}
-
-// MARK: - User Actions
-
-public extension ___VARIABLE_modelName___EditViewModel {
     func onAppear() async {
-        switch state.mode {
-        case .edit, .editId:
+        if await state.source != nil {
             await fetchData()
-        default:
-            break
         }
     }
 
@@ -65,15 +23,15 @@ public extension ___VARIABLE_modelName___EditViewModel {
         await state.update { $0.focusedField = field }
     }
 
-    func onNameChanged(name: String) async {
+    func onNameChanged(_ name: String) async {
         await updateFormValidation()
     }
 
-    func onNoteChanged(note: String) async {
+    func onNoteChanged(_ note: String) async {
         await updateFormValidation()
     }
 
-    func onUrlChanged(url: URL?) async {
+    func onUrlChanged(_ url: URL?) async {
         await updateFormValidation()
     }
 
@@ -85,39 +43,29 @@ public extension ___VARIABLE_modelName___EditViewModel {
         await Log.debug("Form validation changed - valid: \(state.isValidForm)")
     }
 
-    func onSave() async {
+    func onTapSave() async {
         guard await !state.isEmptyForm else {
             Log.error("Cannot save ___VARIABLE_modelVariableName___, form is empty")
             return
         }
         await state.update { $0.isSaving = true }
 
-        switch state.mode {
-        case .create:
-            let result = await create___VARIABLE_modelName___()
-            switch result {
-            case .success:
-                await state.update { viewState in
-                    viewState.hud = .success
-                    viewState.isSaving = false
-                    viewState.isDismissed = true
-                    viewState.handler(.save)
-                }
-            case .failure:
-                await state.update { $0.isSaving = false }
-            }
+        let ___VARIABLE_modelVariableName___ = await state.source == nil ? create___VARIABLE_modelName___() : update___VARIABLE_modelName___()
 
-        case .edit, .editId:
-            await state.update {
-                $0.hud = .success
-                $0.isSaving = false
-                $0.isDismissed = true
+        guard let ___VARIABLE_modelVariableName___ else {
+            await state.update { viewState in
+                viewState.isSaving = false
+                viewState.hud = .destructive("Failed to save ___VARIABLE_modelVariableName___")
             }
-            await update___VARIABLE_modelName___()
-            await state.update {
-                $0.handler(.save)
-            }
+            return
         }
+
+        await state.update { viewState in
+            viewState.hud = .success
+            viewState.isSaving = false
+            viewState.isDismissed = true
+        }
+        output?.onSave?(___VARIABLE_modelVariableName___)
     }
 }
 
@@ -141,29 +89,37 @@ public extension ___VARIABLE_modelName___EditViewModel {
         await fetch___VARIABLE_modelName___Internal()
     }
 
-    func create___VARIABLE_modelName___() async -> Result<___VARIABLE_modelName___, Error> {
-        await ___VARIABLE_modelVariableName___StorageService.save(
+    func create___VARIABLE_modelName___() async -> ___VARIABLE_modelName___? {
+        let result = await ___VARIABLE_modelVariableName___StorageService.save(
             name: state.name,
             color: state.color,
             date: state.date ?? Date(),
-            image: state.image?.jpegData(compressionQuality: 5),
+            image: state.image?.jpegData(compressionQuality: 0.5),
             note: state.note.isEmpty ? nil : state.note
         )
+        switch result {
+        case let .success(___VARIABLE_modelVariableName___):
+            return ___VARIABLE_modelVariableName___
+        case let .failure(error):
+            Log.error("Failed to create ___VARIABLE_modelName___:", error: error)
+            return nil
+        }
     }
 
-    func update___VARIABLE_modelName___() async {
+    func update___VARIABLE_modelName___() async -> ___VARIABLE_modelName___? {
         guard let ___VARIABLE_modelVariableName___ = await state.___VARIABLE_modelVariableName___State.result else {
-            Log.error("Cannot update ___VARIABLE_modelName___ - no product loaded")
-            return
+            Log.error("Cannot update ___VARIABLE_modelName___ - no ___VARIABLE_modelVariableName___ loaded")
+            return nil
         }
         await ___VARIABLE_modelVariableName___StorageService.update(
             ___VARIABLE_modelVariableName___,
             name: state.name,
             color: state.color,
             date: state.date ?? Date(),
-            image: state.image?.jpegData(compressionQuality: 5),
+            image: state.image?.jpegData(compressionQuality: 0.5),
             note: state.note.isEmpty ? nil : state.note
         )
+        return ___VARIABLE_modelVariableName___
     }
 
     private func fetch___VARIABLE_modelName___Internal() async -> Result<___VARIABLE_modelName___, Error> {

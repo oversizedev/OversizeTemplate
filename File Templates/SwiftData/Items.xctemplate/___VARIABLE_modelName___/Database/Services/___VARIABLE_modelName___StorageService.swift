@@ -43,7 +43,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(___VARIABLE_modelVariableName___)
         } catch {
             Log.error("Save ___VARIABLE_modelName___:", error: error)
-            return .failure(SwiftDataError.saveFailed)
+            return .failure(PersistenceError.saveFailed)
         }
     }
 
@@ -61,7 +61,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(())
         } catch {
             Log.error("Save multiple ___VARIABLE_modelName___s:", error: error)
-            return .failure(SwiftDataError.batchOperationFailed)
+            return .failure(PersistenceError.batchOperationFailed)
         }
     }
 
@@ -105,7 +105,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(___VARIABLE_modelPluralVariableName___)
         } catch {
             Log.error("Fetch all ___VARIABLE_modelName___s:", error: error)
-            return .failure(SwiftDataError.fetchFailed)
+            return .failure(PersistenceError.fetchFailed)
         }
     }
 
@@ -135,7 +135,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(___VARIABLE_modelPluralVariableName___)
         } catch {
             Log.error("Fetch sorted ___VARIABLE_modelName___s:", error: error)
-            return .failure(SwiftDataError.fetchFailed)
+            return .failure(PersistenceError.fetchFailed)
         }
     }
 
@@ -149,14 +149,14 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             )
             guard let ___VARIABLE_modelVariableName___ = try context.fetch(descriptor).first else {
                 Log.error("___VARIABLE_modelName___ not found with id: \(id)")
-                return .failure(SwiftDataError.itemNotFound)
+                return .failure(PersistenceError.itemNotFound)
             }
             let duration = CFAbsoluteTimeGetCurrent() - startTime
             Log.info("Successfully fetched ___VARIABLE_modelName___ '\(___VARIABLE_modelVariableName___.name)' in \(String(format: "%.3f", duration))s")
             return .success(___VARIABLE_modelVariableName___)
         } catch {
             Log.error("Fetch ___VARIABLE_modelName___ by id:", error: error)
-            return .failure(SwiftDataError.fetchFailed)
+            return .failure(PersistenceError.fetchFailed)
         }
     }
 
@@ -176,7 +176,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(___VARIABLE_modelPluralVariableName___)
         } catch {
             Log.error("Fetch ___VARIABLE_modelName___s by date range:", error: error)
-            return .failure(SwiftDataError.fetchFailed)
+            return .failure(PersistenceError.fetchFailed)
         }
     }
 
@@ -186,7 +186,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             let startOfDay = calendar.startOfDay(for: date)
             guard let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay) else {
                 Log.error("Failed to calculate endOfDay for date: \(date)")
-                return .failure(SwiftDataError.invalidPredicate)
+                return .failure(PersistenceError.invalidPredicate)
             }
 
             let descriptor = FetchDescriptor<___VARIABLE_modelName___>(
@@ -205,7 +205,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
 
         } catch {
             Log.error("Fetch ___VARIABLE_modelName___s for date:", error: error)
-            return .failure(SwiftDataError.fetchFailed)
+            return .failure(PersistenceError.fetchFailed)
         }
     }
 
@@ -221,7 +221,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(___VARIABLE_modelPluralVariableName___)
         } catch {
             Log.error("Fetch favorite ___VARIABLE_modelName___s:", error: error)
-            return .failure(SwiftDataError.fetchFailed)
+            return .failure(PersistenceError.fetchFailed)
         }
     }
 
@@ -235,7 +235,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(___VARIABLE_modelPluralVariableName___)
         } catch {
             Log.error("Fetch archived ___VARIABLE_modelName___s:", error: error)
-            return .failure(SwiftDataError.fetchFailed)
+            return .failure(PersistenceError.fetchFailed)
         }
     }
 
@@ -253,7 +253,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(___VARIABLE_modelPluralVariableName___)
         } catch {
             Log.error("Fetch sorted archived ___VARIABLE_modelName___s:", error: error)
-            return .failure(SwiftDataError.fetchFailed)
+            return .failure(PersistenceError.fetchFailed)
         }
     }
 
@@ -273,7 +273,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(___VARIABLE_modelPluralVariableName___)
         } catch {
             Log.error("Fetch sorted favorite ___VARIABLE_modelName___s:", error: error)
-            return .failure(SwiftDataError.fetchFailed)
+            return .failure(PersistenceError.fetchFailed)
         }
     }
 
@@ -304,7 +304,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(___VARIABLE_modelPluralVariableName___)
         } catch {
             Log.error("Search ___VARIABLE_modelName___s:", error: error)
-            return .failure(SwiftDataError.fetchFailed)
+            return .failure(PersistenceError.fetchFailed)
         }
     }
 
@@ -340,7 +340,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(___VARIABLE_modelPluralVariableName___)
         } catch {
             Log.error("Search sorted ___VARIABLE_modelName___s:", error: error)
-            return .failure(SwiftDataError.fetchFailed)
+            return .failure(PersistenceError.fetchFailed)
         }
     }
 
@@ -359,7 +359,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(count)
         } catch {
             Log.error("Count ___VARIABLE_modelName___s:", error: error)
-            return .failure(SwiftDataError.fetchFailed)
+            return .failure(PersistenceError.fetchFailed)
         }
     }
 
@@ -372,7 +372,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(count)
         } catch {
             Log.error("Count favorite ___VARIABLE_modelName___s:", error: error)
-            return .failure(SwiftDataError.fetchFailed)
+            return .failure(PersistenceError.fetchFailed)
         }
     }
 
@@ -425,7 +425,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(())
         } catch {
             Log.error("Toggle favorite for ___VARIABLE_modelName___:", error: error)
-            return .failure(SwiftDataError.saveFailed)
+            return .failure(PersistenceError.saveFailed)
         }
     }
 
@@ -441,7 +441,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(())
         } catch {
             Log.error("Toggle archive for ___VARIABLE_modelName___:", error: error)
-            return .failure(SwiftDataError.saveFailed)
+            return .failure(PersistenceError.saveFailed)
         }
     }
 
@@ -457,7 +457,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(())
         } catch {
             Log.error("Increment view count for ___VARIABLE_modelName___:", error: error)
-            return .failure(SwiftDataError.saveFailed)
+            return .failure(PersistenceError.saveFailed)
         }
     }
 
@@ -470,7 +470,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(())
         } catch {
             Log.error("Archive ___VARIABLE_modelName___s:", error: error)
-            return .failure(SwiftDataError.batchOperationFailed)
+            return .failure(PersistenceError.batchOperationFailed)
         }
     }
 
@@ -483,7 +483,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(())
         } catch {
             Log.error("Unarchive ___VARIABLE_modelName___s:", error: error)
-            return .failure(SwiftDataError.batchOperationFailed)
+            return .failure(PersistenceError.batchOperationFailed)
         }
     }
 
@@ -502,7 +502,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(())
         } catch {
             Log.error("Delete ___VARIABLE_modelName___:", error: error)
-            return .failure(SwiftDataError.deleteFailed)
+            return .failure(PersistenceError.deleteFailed)
         }
     }
 
@@ -520,7 +520,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(())
         } catch {
             Log.error("Delete multiple ___VARIABLE_modelName___s:", error: error)
-            return .failure(SwiftDataError.batchOperationFailed)
+            return .failure(PersistenceError.batchOperationFailed)
         }
     }
 
@@ -547,7 +547,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(())
         } catch {
             Log.error("Delete all ___VARIABLE_modelName___s:", error: error)
-            return .failure(SwiftDataError.batchOperationFailed)
+            return .failure(PersistenceError.batchOperationFailed)
         }
     }
 
@@ -568,7 +568,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
 
     public func validate(_ ___VARIABLE_modelVariableName___: ___VARIABLE_modelName___) -> Result<Void, Error> {
         guard !___VARIABLE_modelVariableName___.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return .failure(SwiftDataError.validationFailed(reason: "Name cannot be empty"))
+            return .failure(PersistenceError.validationFailed(reason: "Name cannot be empty"))
         }
         return .success(())
     }
@@ -598,7 +598,7 @@ public actor ___VARIABLE_modelName___StorageService: ModelActor {
             return .success(duplicatedProduct)
         } catch {
             Log.error("Duplicate ___VARIABLE_modelName___:", error: error)
-            return .failure(SwiftDataError.saveFailed)
+            return .failure(PersistenceError.saveFailed)
         }
     }
 }

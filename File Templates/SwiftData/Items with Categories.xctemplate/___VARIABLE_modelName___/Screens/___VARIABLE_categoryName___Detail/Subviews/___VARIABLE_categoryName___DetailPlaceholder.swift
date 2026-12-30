@@ -7,7 +7,7 @@ struct ___VARIABLE_categoryName___DetailPlaceholder: View {
     init() {}
 
     var body: some View {
-        LeadingVStack {
+        Section {
             Row("Title", subtitle: "Subtitle")
         }
         .redacted(reason: .placeholder)
