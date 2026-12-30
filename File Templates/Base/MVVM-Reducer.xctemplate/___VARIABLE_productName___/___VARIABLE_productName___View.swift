@@ -8,7 +8,7 @@ import SwiftUI
 @View(module: ___VARIABLE_productName___.self)
 public struct ___FILEBASENAMEASIDENTIFIER___: ViewProtocol {
     public var body: some View {
-        NavigationLayoutView("Title") {
+        NavigationLayout("Title") {
             content
         } background: {
             Color.backgroundSecondary
